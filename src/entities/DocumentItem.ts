@@ -1,4 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
+import { Document } from './Document';
+import { Batch } from './Batch';
 
 @Entity()
 export class DocumentItem {
@@ -16,4 +18,10 @@ export class DocumentItem {
 
   @Column({ default: 0 })
   quantityActual: number;
+
+  @ManyToOne(() => Document, document => document.items)
+  document: Document;
+
+  @ManyToOne(() => Batch)
+  batch: Batch;
 }

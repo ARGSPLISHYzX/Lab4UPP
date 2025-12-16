@@ -1,4 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
+import { Warehouse } from './Warehouse';
+import { User } from './User';
+import { InventoryItem } from './InventoryItem';
 
 @Entity()
 export class InventoryCheck {
@@ -22,4 +25,16 @@ export class InventoryCheck {
 
   @Column({ type: 'timestamp', nullable: true })
   completedAt: Date;
+
+  @ManyToOne(() => Warehouse)
+  warehouse: Warehouse;
+
+  @ManyToOne(() => User)
+  startedByUser: User;
+
+  @ManyToOne(() => User)
+  completedByUser: User;
+
+  @OneToMany(() => InventoryItem, inventoryItem => inventoryItem.inventory)
+  items: InventoryItem[];
 }

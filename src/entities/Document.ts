@@ -1,4 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
+import { User } from './User';
+import { DocumentItem } from './DocumentItem';
 
 @Entity()
 export class Document {
@@ -16,4 +18,10 @@ export class Document {
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
+
+  @ManyToOne(() => User)
+  creator: User;
+
+  @OneToMany(() => DocumentItem, documentItem => documentItem.document)
+  items: DocumentItem[];
 }

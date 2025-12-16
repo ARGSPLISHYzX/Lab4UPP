@@ -1,4 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn, ManyToOne } from 'typeorm';
+import { Profile } from './Profile';
+import { Role } from './Role';
 
 @Entity()
 export class User {
@@ -16,4 +18,11 @@ export class User {
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
+
+  @OneToOne(() => Profile, profile => profile.user, { onDelete: 'CASCADE' })
+  @JoinColumn()
+  profile: Profile;
+
+  @ManyToOne(() => Role, role => role.users)
+  role: Role;
 }

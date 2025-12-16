@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
+import { Batch } from './Batch';
 
 @Entity()
 export class SerialNumber {
@@ -10,4 +11,7 @@ export class SerialNumber {
 
   @Column()
   value: string;
+
+  @ManyToOne(() => Batch, batch => batch.serialNumbers)
+  batch: Batch;
 }

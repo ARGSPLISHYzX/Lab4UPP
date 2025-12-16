@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
+import { Zone } from './Zone';
 
 @Entity()
 export class Location {
@@ -13,4 +14,7 @@ export class Location {
 
   @Column({ nullable: true })
   type: string;
+
+  @ManyToOne(() => Zone, zone => zone.locations)
+  zone: Zone;
 }

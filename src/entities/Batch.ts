@@ -1,4 +1,8 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
+import { Product } from './Product';
+import { Warehouse } from './Warehouse';
+import { Location } from './Location';
+import { SerialNumber } from './SerialNumber';
 
 @Entity()
 export class Batch {
@@ -25,4 +29,16 @@ export class Batch {
 
   @Column({ default: 0 })
   quantity: number;
+
+  @ManyToOne(() => Product, product => product.batches)
+  product: Product;
+
+  @ManyToOne(() => Warehouse)
+  warehouse: Warehouse;
+
+  @ManyToOne(() => Location)
+  location: Location;
+
+  @OneToMany(() => SerialNumber, serialNumber => serialNumber.batch)
+  serialNumbers: SerialNumber[];
 }
