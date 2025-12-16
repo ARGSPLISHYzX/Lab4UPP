@@ -19,6 +19,7 @@ class InventoryCountScreen extends StatefulWidget {
 
 class _InventoryCountScreenState extends State<InventoryCountScreen> {
   late List<InventoryItem> _items;
+  double _toleranceThreshold = 0.05; // Default to 5%, will be updated from settings
 
   @override
   void initState() {
@@ -162,13 +163,15 @@ class _InventoryCountScreenState extends State<InventoryCountScreen> {
             padding: const EdgeInsets.all(16.0),
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                // Here you would submit the count data to the server
-                // For now, just show a confirmation dialog
-                _submitCounts();
-              },
+              onPressed: _canFinishInventory()
+                  ? () {
+                      // Here you would submit the count data to the server
+                      // For now, just show a confirmation dialog
+                      _submitCounts();
+                    }
+                  : null, // Disable button if discrepancies exceed threshold
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
+                backgroundColor: _canFinishInventory() ? Colors.red : Colors.grey,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -223,6 +226,28 @@ class _InventoryCountScreenState extends State<InventoryCountScreen> {
     );
   }
 
+  /// Calculates if any discrepancy exceeds the threshold
+  bool _canFinishInventory() {
+    // Get the tolerance threshold - in a real implementation this would come from settings
+    const toleranceThreshold = 0.05; // 5% as default
+
+    for (final item in _items) {
+      if (item.systemQuantity == 0 && item.actualQuantity > 0) {
+        // Any actual quantity when system expects 0 is a major discrepancy
+        return false;
+      }
+
+      if (item.systemQuantity > 0) {
+        final discrepancyPercent = (item.systemQuantity - item.actualQuantity).abs() / item.systemQuantity;
+        if (discrepancyPercent > toleranceThreshold) {
+          return false; // Discrepancy exceeds threshold
+        }
+      }
+    }
+
+    return true; // All items are within tolerance
+  }
+
   void _performSubmit() {
     // In a real implementation, this would send the data to the server
     // For now, just show a confirmation message
@@ -232,7 +257,7 @@ class _InventoryCountScreenState extends State<InventoryCountScreen> {
         backgroundColor: Colors.green,
       ),
     );
-    
+
     // Navigate back to the scan screen or to the main inventory page
     Navigator.pop(context);
   }
