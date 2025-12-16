@@ -39,7 +39,7 @@ export class AuthService {
     return null; // Invalid password
   }
 
-  generateTokens(userId: number, login: string): TokenPair {
+  async generateTokens(userId: number, login: string): Promise<TokenPair> {
     // Generate access token (valid for 4 hours)
     const accessToken = jwt.sign(
       { userId, login, type: 'access' },
@@ -54,9 +54,26 @@ export class AuthService {
       { expiresIn: '7d' }
     );
 
+    // Hash the refresh token before storing
+    const saltRounds = 10;
+    const refreshTokenHash = await bcrypt.hash(refreshToken, saltRounds);
+
+    // Save the hashed refresh token to the user record
+    await this.userRepository.update(userId, { 
+      refreshTokenHash: refreshTokenHash 
+    });
+
     return {
       accessToken,
       refreshToken,
     };
+  }
+  
+  async hashAndSaveRefreshToken(userId: number, refreshToken: string): Promise<void> {
+    const saltRounds = 10;
+    const refreshTokenHash = await bcrypt.hash(refreshToken, saltRounds);
+    await this.userRepository.update(userId, { 
+      refreshTokenHash: refreshTokenHash 
+    });
   }
 }
