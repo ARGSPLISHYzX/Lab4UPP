@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { User } from '../entities/User';
 import { Profile } from '../entities/Profile';
+import { Role } from '../entities/Role';
 import { InjectRepository } from '@nestjs/typeorm';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AdminUserService {
@@ -11,6 +13,9 @@ export class AdminUserService {
     private userRepository: Repository<User>,
     @InjectRepository(Profile)
     private profileRepository: Repository<Profile>,
+    @InjectRepository(Role)
+    private roleRepository: Repository<Role>,
+    private dataSource: DataSource,
   ) {}
 
   async checkUserExists(login: string, email: string): Promise<boolean> {
@@ -29,5 +34,56 @@ export class AdminUserService {
     });
 
     return profileExists ? true : false;
+  }
+
+  async createUser(
+    login: string,
+    password: string,
+    fullName: string,
+    email: string,
+    phone: string,
+    roleName: string = 'user', // Default role
+  ): Promise<User> {
+    return await this.dataSource.transaction(async (transactionalEntityManager) => {
+      // Check if user already exists
+      if (await this.checkUserExists(login, email)) {
+        throw new Error('User with this login or email already exists');
+      }
+
+      // Hash the password
+      const saltRounds = 10;
+      const passwordHash = await bcrypt.hash(password, saltRounds);
+
+      // Get the role by name
+      let role = await this.roleRepository.findOne({
+        where: { name: roleName },
+      });
+      
+      if (!role) {
+        // If role doesn't exist, create a default user role
+        role = new Role();
+        role.name = roleName;
+        role = await transactionalEntityManager.save(role);
+      }
+
+      // Create the user
+      const user = new User();
+      user.login = login;
+      user.passwordHash = passwordHash;
+      user.roleId = role.id;
+
+      const savedUser = await transactionalEntityManager.save(user);
+
+      // Create the profile
+      const profile = new Profile();
+      profile.userId = savedUser.id;
+      profile.fullName = fullName;
+      profile.email = email;
+      profile.phone = phone;
+
+      await transactionalEntityManager.save(profile);
+
+      return savedUser;
+    });
   }
 }
