@@ -6,6 +6,15 @@ import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IncomingDocumentItem } from '../../dto/incoming-document-item.dto';
 
+export interface QuantityComparisonResult {
+  expectedQuantity: number;
+  actualQuantity: number;
+  difference: number; // positive means more received than expected, negative means less
+  variancePercentage: number; // percentage difference relative to expected
+  isMatch: boolean; // true if quantities match exactly
+  status: 'exact_match' | 'over_received' | 'under_received' | 'zero_expected';
+}
+
 @Controller('api/documents/incoming')
 export class IncomingDocumentsController {
   constructor(
@@ -51,5 +60,37 @@ export class IncomingDocumentsController {
 
       return itemData;
     });
+  }
+
+  /**
+   * Compares the expected quantity with the actual quantity and calculates variance
+   * @param expected Expected quantity from the invoice
+   * @param actual Actual quantity received
+   * @returns Comparison result with difference and status
+   */
+  protected calculateQuantityComparison(expected: number, actual: number): QuantityComparisonResult {
+    const difference = actual - expected;
+    const variancePercentage = expected !== 0 ? (difference / expected) * 100 : 0;
+    const isMatch = expected === actual;
+    
+    let status: QuantityComparisonResult['status'] = 'exact_match';
+    if (expected === 0 && actual > 0) {
+      status = 'over_received';
+    } else if (actual > expected) {
+      status = 'over_received';
+    } else if (actual < expected) {
+      status = 'under_received';
+    } else if (expected === 0) {
+      status = 'zero_expected';
+    }
+
+    return {
+      expectedQuantity: expected,
+      actualQuantity: actual,
+      difference,
+      variancePercentage,
+      isMatch,
+      status,
+    };
   }
 }
