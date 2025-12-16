@@ -19,6 +19,21 @@ export class User {
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
 
+  @Column({ nullable: true })
+  phone?: string;
+
+  @Column({ nullable: true, name: '2fa_secret' })
+  twoFaSecret?: string;
+
+  @Column({ nullable: true })
+  smsCode?: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  smsCodeExpiresAt?: Date;
+
+  @Column({ nullable: true })
+  refreshTokenHash?: string;
+
   @OneToOne(() => Profile, profile => profile.user, { onDelete: 'CASCADE' })
   @JoinColumn()
   profile: Profile;
