@@ -83,12 +83,26 @@ export class PdfGenerationService {
     // Generate the PDF based on the template and document data
     const pdfBuffer = await this.generatePdfFromTemplate(template, documentData, userId);
 
-    // Define the storage path for the PDF
+    // Define the storage path for the PDF according to the requirements
     const year = new Date().getFullYear().toString();
     const month = String(new Date().getMonth() + 1).padStart(2, '0'); // Month is 0-indexed
-    const fileName = `${document.type.toUpperCase()}-${year}-${documentId.toString().padStart(5, '0')}.pdf`;
-    const folderPath = path.join(process.cwd(), 'storage', 'documents', year, month);
-    
+
+    let folderPath: string;
+    let fileName: string;
+
+    // For inventory documents, use INV-{year}-{number} format as specified
+    if (document.type === 'inventory') {
+      // Get the count of existing inventory documents for this month to generate the sequence number
+      // This is a simplified implementation - in reality, you'd track document numbering in the database
+      const documentSequence = documentId.toString().padStart(5, '0'); // Use document ID as sequence
+      fileName = `INV-${year}-${documentSequence}.pdf`;
+      folderPath = path.join(process.cwd(), 'storage', 'inventory', year, month);
+    } else {
+      // For other document types, use the original format
+      fileName = `${document.type.toUpperCase()}-${year}-${documentId.toString().padStart(5, '0')}.pdf`;
+      folderPath = path.join(process.cwd(), 'storage', 'documents', year, month);
+    }
+
     // Ensure directory exists
     if (!fs.existsSync(folderPath)) {
       fs.mkdirSync(folderPath, { recursive: true });
