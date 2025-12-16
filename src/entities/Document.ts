@@ -2,13 +2,21 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'ty
 import { User } from './User';
 import { DocumentItem } from './DocumentItem';
 
+export enum DocumentType {
+  Incoming = 'incoming',
+  Expense = 'expense'
+}
+
 @Entity()
 export class Document {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
-  @Column()
-  type: string;
+  @Column({
+    type: 'enum',
+    enum: DocumentType,
+  })
+  type: DocumentType;
 
   @Column({ default: 'draft' })
   status: string;
