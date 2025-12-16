@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens.dart';
+import 'helpers/auth_helper.dart';
+import 'auth/login_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -25,7 +27,69 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       themeMode: ThemeMode.dark, // Force dark theme as specified
-      home: const AppShell(),
+      home: const InitScreen(),
+    );
+  }
+}
+
+// Initial screen that checks authentication status
+class InitScreen extends StatefulWidget {
+  const InitScreen({super.key});
+
+  @override
+  State<InitScreen> createState() => _InitScreenState();
+}
+
+class _InitScreenState extends State<InitScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _checkAuthStatus();
+  }
+
+  Future<void> _checkAuthStatus() async {
+    await Future.delayed(const Duration(seconds: 1)); // Simulate loading
+    
+    if (await AuthHelper.isLoggedIn()) {
+      // If user is logged in, navigate to AppShell
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const AppShell()),
+        );
+      }
+    } else {
+      // If user is not logged in, navigate to LoginScreen
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.inventory,
+              size: 100,
+              color: Colors.red,
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Loading...',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
