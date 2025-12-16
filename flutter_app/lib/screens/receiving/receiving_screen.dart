@@ -54,6 +54,20 @@ class _ReceivingScreenState extends State<ReceivingScreen> {
     }
   }
 
+  String _calculateStatus(int expected, int actual) {
+    final diff = actual - expected;
+    if (expected == 0 && actual > 0) {
+      return 'over_received';
+    } else if (actual > expected) {
+      return 'over_received';
+    } else if (actual < expected) {
+      return 'under_received';
+    } else if (expected == 0) {
+      return 'zero_expected';
+    }
+    return 'exact_match';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -116,13 +130,39 @@ class _ReceivingScreenState extends State<ReceivingScreen> {
                         ],
                       ),
                       const SizedBox(height: 8),
+                      // Actual quantity text field
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text('Фактическое:'),
-                          Text(
-                            item.actualQuantity.toString(),
-                            style: const TextStyle(fontWeight: FontWeight.w500),
+                          SizedBox(
+                            width: 100,
+                            child: TextFormField(
+                              initialValue: item.actualQuantity.toString(),
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(),
+                                hintText: '0',
+                              ),
+                              onChanged: (value) {
+                                // Update actual quantity in the item
+                                setState(() {
+                                  final updatedItem = items.elementAt(index);
+                                  items[index] = IncomingDocumentItem(
+                                    id: updatedItem.id,
+                                    productId: updatedItem.productId,
+                                    productName: updatedItem.productName,
+                                    productSku: updatedItem.productSku,
+                                    expectedQuantity: updatedItem.expectedQuantity,
+                                    actualQuantity: int.tryParse(value) ?? 0,
+                                    difference: (int.tryParse(value) ?? 0) - updatedItem.expectedQuantity,
+                                    variancePercentage: 0, // Recalculate if needed
+                                    isMatch: (int.tryParse(value) ?? 0) == updatedItem.expectedQuantity,
+                                    status: _calculateStatus(updatedItem.expectedQuantity, int.tryParse(value) ?? 0),
+                                  );
+                                });
+                              },
+                            ),
                           ),
                         ],
                       ),
@@ -135,10 +175,10 @@ class _ReceivingScreenState extends State<ReceivingScreen> {
                             item.difference.toString(),
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
-                              color: item.difference == 0 
-                                  ? Colors.green 
-                                  : (item.difference > 0 
-                                      ? Colors.orange 
+                              color: item.difference == 0
+                                  ? Colors.green
+                                  : (item.difference > 0
+                                      ? Colors.orange
                                       : Colors.red),
                             ),
                           ),
