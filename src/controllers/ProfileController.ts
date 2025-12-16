@@ -2,8 +2,8 @@ import { Controller, Get, Patch, Body, HttpCode, HttpStatus, UsePipes, Validatio
 import { Profile } from '../entities/Profile';
 import { UpdateProfileDto } from '../dto/batch.dto';
 
-// Mock service for demonstration
-class ProfileService {
+// Mock service for demonstration - now exported for testing
+export class ProfileService {
   async findByUserId(userId: number): Promise<Profile> {
     // In a real implementation, this would query the database
     const profile = new Profile();

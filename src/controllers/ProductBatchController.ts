@@ -3,15 +3,15 @@ import { Product } from '../entities/Product';
 import { Batch } from '../entities/Batch';
 import { CreateBatchDto } from '../dto/batch.dto';
 
-// Mock service for demonstration
-class ProductService {
+// Mock service for demonstration - now exported for testing
+export class ProductService {
   async findAll(): Promise<Product[]> {
     // In a real implementation, this would query the database
     return [];
   }
 }
 
-class BatchService {
+export class BatchService {
   async create(
     productId: number,
     warehouseId: number,
