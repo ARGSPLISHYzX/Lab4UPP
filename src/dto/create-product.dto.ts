@@ -1,4 +1,6 @@
-import { IsString, IsNotEmpty, MaxLength, IsOptional } from 'class-validator';
+import { IsString, IsNotEmpty, MaxLength, IsOptional, IsIn } from 'class-validator';
+
+const validCategories = ['электроника', 'продукты', 'одежда', 'бытовая техника', 'книги', 'спортивные товары'];
 
 export class CreateProductDto {
   @IsString()
@@ -13,5 +15,6 @@ export class CreateProductDto {
 
   @IsString()
   @IsOptional()
+  @IsIn(validCategories, { message: 'Category must be one of: ' + validCategories.join(', ') })
   category?: string;
 }
