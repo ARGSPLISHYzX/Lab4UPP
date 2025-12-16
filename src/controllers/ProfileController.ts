@@ -1,5 +1,6 @@
-import { Controller, Get, Patch, Body, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Patch, Body, HttpCode, HttpStatus, UsePipes, ValidationPipe } from '@nestjs/common';
 import { Profile } from '../entities/Profile';
+import { UpdateProfileDto } from '../dto/batch.dto';
 
 // Mock service for demonstration
 class ProfileService {
@@ -44,12 +45,10 @@ export class ProfileController {
 
   @Patch('/')
   @HttpCode(HttpStatus.OK)
-  async updateProfile(
-    @Body('fullName') fullName?: string,
-    @Body('email') email?: string,
-    @Body('phone') phone?: string,
-  ): Promise<Profile> {
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async updateProfile(@Body() updateProfileDto: UpdateProfileDto): Promise<Profile> {
     // Hardcoded user_id = 1 as per requirement
+    const { fullName, email, phone } = updateProfileDto;
     return this.profileService.updateProfile(1, fullName, email, phone);
   }
 }

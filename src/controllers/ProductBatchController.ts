@@ -1,6 +1,7 @@
-import { Controller, Get, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, HttpCode, HttpStatus, UsePipes, ValidationPipe } from '@nestjs/common';
 import { Product } from '../entities/Product';
 import { Batch } from '../entities/Batch';
+import { CreateBatchDto } from '../dto/batch.dto';
 
 // Mock service for demonstration
 class ProductService {
@@ -46,15 +47,18 @@ export class ProductBatchController {
 
   @Post('/batches')
   @HttpCode(HttpStatus.CREATED)
-  async createBatch(
-    @Body('productId') productId: number,
-    @Body('warehouseId') warehouseId: number,
-    @Body('locationId') locationId: number,
-    @Body('supplier') supplier: string,
-    @Body('productionDate') productionDate: string,
-    @Body('expiryDate') expiryDate: string,
-    @Body('quantity') quantity: number,
-  ): Promise<Batch> {
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async createBatch(@Body() createBatchDto: CreateBatchDto): Promise<Batch> {
+    const { 
+      productId, 
+      warehouseId, 
+      locationId, 
+      supplier, 
+      productionDate, 
+      expiryDate, 
+      quantity 
+    } = createBatchDto;
+    
     const prodDate = productionDate ? new Date(productionDate) : undefined;
     const expDate = expiryDate ? new Date(expiryDate) : undefined;
     
