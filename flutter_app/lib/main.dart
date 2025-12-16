@@ -13,20 +13,18 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Warehouse Management',
       theme: ThemeData(
+        brightness: Brightness.dark,
+        primaryColor: Colors.black,
+        scaffoldBackgroundColor: Colors.grey[900],
         useMaterial3: true,
-        brightness: Brightness.light,
-        primarySwatch: Colors.red,
-        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.red)
-            .copyWith(secondary: Colors.red),
       ),
       darkTheme: ThemeData(
-        useMaterial3: true,
         brightness: Brightness.dark,
-        primarySwatch: Colors.red,
-        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.red)
-            .copyWith(secondary: Colors.red),
+        primaryColor: Colors.black,
+        scaffoldBackgroundColor: Colors.grey[900],
+        useMaterial3: true,
       ),
-      themeMode: ThemeMode.system, // Allows switching between light/dark themes
+      themeMode: ThemeMode.dark, // Force dark theme as specified
       home: const AppShell(),
     );
   }
