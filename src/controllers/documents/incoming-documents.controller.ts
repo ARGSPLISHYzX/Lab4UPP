@@ -1,10 +1,12 @@
-import { Controller, Get, Param, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Param, Body, HttpCode, HttpStatus } from '@nestjs/common';
 import { DocumentItem } from '../../entities/DocumentItem';
 import { Batch } from '../../entities/Batch';
 import { Product } from '../../entities/Product';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IncomingDocumentItem } from '../../dto/incoming-document-item.dto';
+import { SystemLog } from '../../entities/SystemLog';
+import { QuantityComparisonResult } from './incoming-documents.controller';
 
 export interface QuantityComparisonResult {
   expectedQuantity: number;
@@ -24,6 +26,8 @@ export class IncomingDocumentsController {
     private batchRepository: Repository<Batch>,
     @InjectRepository(Product)
     private productRepository: Repository<Product>,
+    @InjectRepository(SystemLog)
+    private systemLogRepository: Repository<SystemLog>,
   ) {}
 
   @Get('/:id/items')
@@ -60,6 +64,48 @@ export class IncomingDocumentsController {
 
       return itemData;
     });
+  }
+
+  /**
+   * Endpoint to log a discrepancy for an incoming document
+   */
+  @Post('/:documentId/items/:itemId/discrepancy')
+  @HttpCode(HttpStatus.OK)
+  async logDiscrepancy(
+    @Param('documentId') documentId: number,
+    @Param('itemId') itemId: number,
+    @Body() discrepancyData: { expectedQuantity: number, actualQuantity: number, userId: number, note?: string }
+  ) {
+    // Calculate the discrepancy details
+    const difference = discrepancyData.actualQuantity - discrepancyData.expectedQuantity;
+    const variancePercentage = discrepancyData.expectedQuantity !== 0 
+      ? (difference / discrepancyData.expectedQuantity) * 100 
+      : 0;
+
+    // Create a log entry for the discrepancy
+    const logEntry = new SystemLog();
+    logEntry.level = 'info';
+    logEntry.message = `Discrepancy detected for document ${documentId}, item ${itemId}: expected ${discrepancyData.expectedQuantity}, actual ${discrepancyData.actualQuantity}`;
+    logEntry.source = 'IncomingOperations';
+    logEntry.operationType = 'incoming_discrepancy';
+    logEntry.userId = discrepancyData.userId;
+    logEntry.documentId = documentId;
+    logEntry.metadata = {
+      expectedQuantity: discrepancyData.expectedQuantity,
+      actualQuantity: discrepancyData.actualQuantity,
+      difference: difference,
+      variancePercentage: variancePercentage,
+      note: discrepancyData.note || null,
+      processedAt: new Date().toISOString()
+    };
+
+    await this.systemLogRepository.save(logEntry);
+
+    return {
+      success: true,
+      logId: logEntry.id,
+      message: 'Discrepancy logged successfully'
+    };
   }
 
   /**
