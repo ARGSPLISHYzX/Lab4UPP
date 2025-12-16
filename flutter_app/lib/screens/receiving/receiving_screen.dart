@@ -206,11 +206,71 @@ class _ReceivingScreenState extends State<ReceivingScreen> {
                     ],
                   ),
                 ),
+                // Show the confirm discrepancy button if there is a discrepancy
+                if (item.status != 'exact_match') ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          // Handle discrepancy confirmation
+                          _confirmDiscrepancy(item);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.check),
+                        label: const Text('Подтвердить расхождение'),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           );
         },
       ),
+    );
+  }
+
+  void _confirmDiscrepancy(IncomingDocumentItem item) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Подтверждение расхождения'),
+          content: Text(
+            'Вы уверены, что хотите подтвердить расхождение для товара "${item.productName}"?\n'
+            'Ожидаемое: ${item.expectedQuantity}\n'
+            'Фактическое: ${item.actualQuantity}\n'
+            'Разница: ${item.difference}',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog
+              },
+              child: const Text('Отмена'),
+            ),
+            TextButton(
+              onPressed: () {
+                // Confirm discrepancy
+                // In real app, this would send data to the server
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Расхождение для "${item.productName}" подтверждено'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+                Navigator.of(context).pop(); // Close dialog
+              },
+              child: const Text('Подтвердить'),
+            ),
+          ],
+        );
+      },
     );
   }
 }
