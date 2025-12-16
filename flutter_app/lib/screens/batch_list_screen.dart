@@ -59,7 +59,7 @@ class _BatchListScreenState extends State<BatchListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Список партий'),
+        title: const Text('Складские остатки'),
         backgroundColor: Theme.of(context).primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -87,7 +87,7 @@ class _BatchListScreenState extends State<BatchListScreen> {
               },
             ),
           ),
-          // List of all batches
+          // List of all batches with stock information
           Expanded(
             child: ListView.builder(
               itemCount: widget.batches.length,
@@ -113,9 +113,10 @@ class _BatchListScreenState extends State<BatchListScreen> {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text('Артикул: ${batch.productSku}'),
                         Text('Кол-во: ${batch.quantity}'),
                         Text('Производство: ${batch.productionDate.day}.${batch.productionDate.month}.${batch.productionDate.year}'),
-                        Text('Годен до: ${batch.expiryDate.day}.${batch.expiryDate.month}.${batch.expiryDate.year}'),
+                        Text('До: ${batch.expiryDate.day}.${batch.expiryDate.month}.${batch.expiryDate.year}'),
                       ],
                     ),
                     trailing: Column(
