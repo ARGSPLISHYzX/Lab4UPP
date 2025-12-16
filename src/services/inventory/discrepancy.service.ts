@@ -53,12 +53,12 @@ export class DiscrepancyService {
     if (discrepancy.expectedQuantity === 0 && discrepancy.actualQuantity > 0) {
       return true; // Any positive actual quantity when expecting zero is a major discrepancy
     }
-    
+
     // For cases where both are 0, no discrepancy exists
     if (discrepancy.expectedQuantity === 0 && discrepancy.actualQuantity === 0) {
       return false;
     }
-    
+
     return discrepancy.variancePercentage > (toleranceThreshold * 100);
   }
 }
