@@ -1,40 +1,35 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
-import { Warehouse } from './Warehouse';
-import { User } from './User';
-import { InventoryItem } from './InventoryItem';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+
+export enum InventoryCheckStatus {
+  InProgress = 'in_progress',
+  Completed = 'completed',
+  Cancelled = 'cancelled',
+}
 
 @Entity()
 export class InventoryCheck {
-  @PrimaryGeneratedColumn('increment')
+  @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ nullable: true })
+  @Column({ name: 'warehouse_id' })
   warehouseId: number;
 
-  @Column({ nullable: true })
-  startedBy: number;
+  @Column({ name: 'started_by' })
+  startedBy: number; // User ID from JWT
 
-  @Column({ nullable: true })
-  completedBy: number;
+  @Column({
+    type: 'enum',
+    enum: InventoryCheckStatus,
+    default: InventoryCheckStatus.InProgress,
+  })
+  status: InventoryCheckStatus;
 
-  @Column({ default: 'in_progress' })
-  status: string;
-
-  @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  @CreateDateColumn()
   createdAt: Date;
 
   @Column({ type: 'timestamp', nullable: true })
-  completedAt: Date;
+  completedAt?: Date;
 
-  @ManyToOne(() => Warehouse)
-  warehouse: Warehouse;
-
-  @ManyToOne(() => User)
-  startedByUser: User;
-
-  @ManyToOne(() => User)
-  completedByUser: User;
-
-  @OneToMany(() => InventoryItem, inventoryItem => inventoryItem.inventory)
-  items: InventoryItem[];
+  @Column({ type: 'json', nullable: true })
+  items?: any[]; // Store inventory items if needed in the future
 }
