@@ -3,6 +3,12 @@ import { Repository } from 'typeorm';
 import { User } from '../../entities/User';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
+import * as jwt from 'jsonwebtoken';
+
+export interface TokenPair {
+  accessToken: string;
+  refreshToken: string;
+}
 
 @Injectable()
 export class AuthService {
@@ -31,5 +37,26 @@ export class AuthService {
     }
 
     return null; // Invalid password
+  }
+
+  generateTokens(userId: number, login: string): TokenPair {
+    // Generate access token (valid for 4 hours)
+    const accessToken = jwt.sign(
+      { userId, login, type: 'access' },
+      process.env.JWT_SECRET || 'default_secret',
+      { expiresIn: '4h' }
+    );
+
+    // Generate refresh token (valid for 7 days)
+    const refreshToken = jwt.sign(
+      { userId, login, type: 'refresh' },
+      process.env.JWT_SECRET || 'default_secret',
+      { expiresIn: '7d' }
+    );
+
+    return {
+      accessToken,
+      refreshToken,
+    };
   }
 }
