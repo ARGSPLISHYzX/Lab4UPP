@@ -5,12 +5,14 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       appBar: AppBar(
-        title: Text('Склад'),
+        title: const Text('Главная'),
+        backgroundColor: Theme.of(context).primaryColor,
+        foregroundColor: Colors.white,
       ),
-      body: Center(
-        child: Text('Склад'),
+      body: const Center(
+        child: Text('Главная'),
       ),
     );
   }
@@ -21,11 +23,13 @@ class ReceiptPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       appBar: AppBar(
-        title: Text('Операции'),
+        title: const Text('Приход'),
+        backgroundColor: Theme.of(context).primaryColor,
+        foregroundColor: Colors.white,
       ),
-      body: Center(
+      body: const Center(
         child: Text('Приход'),
       ),
     );
@@ -37,11 +41,13 @@ class ExpensePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       appBar: AppBar(
-        title: Text('Отчёты'),
+        title: const Text('Расход'),
+        backgroundColor: Theme.of(context).primaryColor,
+        foregroundColor: Colors.white,
       ),
-      body: Center(
+      body: const Center(
         child: Text('Расход'),
       ),
     );
@@ -53,11 +59,13 @@ class InventoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       appBar: AppBar(
-        title: Text('Профиль'),
+        title: const Text('Инвентаризация'),
+        backgroundColor: Theme.of(context).primaryColor,
+        foregroundColor: Colors.white,
       ),
-      body: Center(
+      body: const Center(
         child: Text('Инвентаризация'),
       ),
     );
