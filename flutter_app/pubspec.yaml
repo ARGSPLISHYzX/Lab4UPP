@@ -43,6 +43,7 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   connectivity_plus: ^4.0.2
+  file_saver: ^0.2.0
 
 dev_dependencies:
   flutter_test:

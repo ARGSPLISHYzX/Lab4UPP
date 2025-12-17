@@ -108,7 +108,7 @@ class _AppShellState extends State<AppShell> {
     HomePage(),
     ReceiptPage(),
     ExpensePage(),
-    InventoryPage(),
+    ReportsPage(),
   ];
 
   void _onItemTapped(int index) {
