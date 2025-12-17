@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Административная панель - Склады и ячейки</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-top: 20px;
+        }
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .tree-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            min-height: 600px;
+        }
+        .tree-node {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .tree-node:last-child {
+            border-bottom: none;
+        }
+        .node-header {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .node-header:hover {
+            background-color: #f8f9fa;
+        }
+        .node-icon {
+            margin-right: 8px;
+            width: 20px;
+            text-align: center;
+        }
+        .node-content {
+            flex: 1;
+        }
+        .node-actions {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .tree-node:hover .node-actions {
+            opacity: 1;
+        }
+        .node-children {
+            margin-left: 30px;
+        }
+        .form-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .admin-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background: #343a40;
+            color: white;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .admin-content {
+            margin-left: 270px;
+        }
+        .sidebar-nav a {
+            color: #adb5bd;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: block;
+            transition: all 0.3s;
+        }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: #495057;
+            color: white;
+        }
+        .sidebar-nav .nav-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        .tree-toggle {
+            margin-right: 5px;
+            cursor: pointer;
+            width: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="admin-sidebar">
+        <div class="px-3 mb-4">
+            <h5 class="text-white">Админ-панель</h5>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-item">
+                <a href="admin-dashboard.html" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Панель управления
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="users.html" class="nav-link">
+                    <i class="fas fa-users"></i>
+                    Пользователи
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="warehouses.html" class="nav-link active">
+                    <i class="fas fa-warehouse"></i>
+                    Склады и ячейки
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="monitoring.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i>
+                    Мониторинг
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-content">
+        <div class="admin-container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-warehouse me-2"></i>Склады и ячейки</h2>
+                <div>
+                    <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addModal">
+                        <i class="fas fa-plus me-1"></i>Добавить склад
+                    </button>
+                    <button class="btn btn-outline-secondary" id="refreshTree">
+                        <i class="fas fa-sync me-1"></i>Обновить
+                    </button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="tree-container">
+                        <h5 class="mb-3">Дерево структуры</h5>
+                        <div id="warehouseTree">
+                            <!-- Tree will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-section">
+                        <h5 id="formTitle">Создать новый склад</h5>
+                        <form id="entityForm">
+                            <input type="hidden" id="entityId">
+                            <input type="hidden" id="entityType">
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Название <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" required>
+                            </div>
+                            
+                            <div class="mb-3" id="addressField">
+                                <label class="form-label">Адрес</label>
+                                <input type="text" class="form-control" id="address">
+                            </div>
+                            
+                            <div class="mb-3" id="codeField" style="display: none;">
+                                <label class="form-label">Код <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="code" required>
+                            </div>
+                            
+                            <div class="mb-3" id="zoneField" style="display: none;">
+                                <label class="form-label">Зона</label>
+                                <select class="form-control" id="zoneId">
+                                    <option value="">Выберите зону</option>
+                                    <!-- Options will be populated by JavaScript -->
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Описание</label>
+                                <textarea class="form-control" id="description" rows="3"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100">Сохранить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal fade" id="addModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addModalLabel">Создать новую сущность</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="modalEntityForm">
+                        <input type="hidden" id="parentEntityId">
+                        <input type="hidden" id="modalEntityType">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Тип сущности</label>
+                            <select class="form-control" id="modalEntityTypeSelect" required>
+                                <option value="warehouse">Склад</option>
+                                <option value="zone">Зона</option>
+                                <option value="cell">Ячейка</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Название <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="modalName" required>
+                        </div>
+                        
+                        <div class="mb-3" id="modalAddressField">
+                            <label class="form-label">Адрес</label>
+                            <input type="text" class="form-control" id="modalAddress">
+                        </div>
+                        
+                        <div class="mb-3" id="modalCodeField" style="display: none;">
+                            <label class="form-label">Код <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="modalCode" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="saveModalEntityBtn">Создать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sample data for demonstration
+        const warehouseData = [
+            {
+                id: 1,
+                name: "Центральный склад",
+                type: "warehouse",
+                address: "г. Москва, ул. Промышленная, д. 15",
+                description: "Основной склад компании",
+                children: [
+                    {
+                        id: 101,
+                        name: "Зона A",
+                        type: "zone",
+                        description: "Товары повседневного спроса",
+                        children: [
+                            {
+                                id: 1001,
+                                name: "Ячейка A1",
+                                type: "cell",
+                                code: "A1",
+                                description: "Товары категории A",
+                            },
+                            {
+                                id: 1002,
+                                name: "Ячейка A2",
+                                type: "cell",
+                                code: "A2",
+                                description: "Товары категории B",
+                            }
+                        ]
+                    },
+                    {
+                        id: 102,
+                        name: "Зона B",
+                        type: "zone",
+                        description: "Специализированные товары",
+                        children: [
+                            {
+                                id: 1003,
+                                name: "Ячейка B1",
+                                type: "cell",
+                                code: "B1",
+                                description: "Крупногабаритные товары",
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "Склад на окраине",
+                type: "warehouse",
+                address: "г. Москва, ул. Заводская, д. 5",
+                description: "Вспомогательный склад",
+                children: [
+                    {
+                        id: 201,
+                        name: "Зона C",
+                        type: "zone",
+                        description: "Сезонные товары",
+                        children: [
+                            {
+                                id: 2001,
+                                name: "Ячейка C1",
+                                type: "cell",
+                                code: "C1",
+                                description: "Зимние товары",
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Current selected entity for form
+        let currentEntity = null;
+
+        // Function to render tree structure
+        function renderTree(data, level = 0) {
+            const container = document.getElementById('warehouseTree');
+            container.innerHTML = '';
+
+            data.forEach(item => {
+                const node = createTreeNode(item, level);
+                container.appendChild(node);
+            });
+        }
+
+        // Function to create a tree node
+        function createTreeNode(item, level) {
+            const div = document.createElement('div');
+            div.className = 'tree-node';
+            div.dataset.id = item.id;
+            div.dataset.type = item.type;
+
+            let icon = 'fa-warehouse';
+            let label = 'Склад';
+            if (item.type === 'zone') {
+                icon = 'fa-layer-group';
+                label = 'Зона';
+            } else if (item.type === 'cell') {
+                icon = 'fa-box';
+                label = 'Ячейка';
+            }
+
+            div.innerHTML = `
+                <div class="node-header" onclick="selectEntity(${item.id}, '${item.type}', '${item.name}', '${item.address || ''}', '${item.code || ''}', '${item.description || ''}')">
+                    <span class="tree-toggle" onclick="toggleNode(event, ${item.id})">
+                        ${item.children && item.children.length > 0 ? '<i class="fas fa-chevron-down"></i>' : '<i class="fas fa-chevron-right" style="visibility: hidden;"></i>'}
+                    </span>
+                    <span class="node-icon"><i class="fas ${icon}"></i></span>
+                    <span class="node-content">
+                        <strong>${item.name}</strong> <small class="text-muted">(${label})</small>
+                        ${item.address ? '<br><small class="text-muted"><i class="fas fa-map-marker-alt"></i> ' + item.address + '</small>' : ''}
+                        ${item.code ? '<br><small class="text-muted"><i class="fas fa-hashtag"></i> ' + item.code + '</small>' : ''}
+                    </span>
+                    <span class="node-actions">
+                        <button class="btn btn-sm btn-outline-primary edit-btn" onclick="editEntity(event, ${item.id}, '${item.type}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-success add-child-btn" onclick="addChildEntity(event, ${item.id}, '${item.type}')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger delete-btn" onclick="deleteEntity(event, ${item.id}, '${item.name}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </span>
+                </div>
+            `;
+
+            if (item.children && item.children.length > 0) {
+                const childrenContainer = document.createElement('div');
+                childrenContainer.className = 'node-children';
+                childrenContainer.id = `children-${item.id}`;
+                childrenContainer.style.display = 'none'; // Initially hidden
+
+                item.children.forEach(child => {
+                    const childNode = createTreeNode(child, level + 1);
+                    childrenContainer.appendChild(childNode);
+                });
+
+                div.appendChild(childrenContainer);
+            }
+
+            return div;
+        }
+
+        // Function to toggle node visibility
+        function toggleNode(event, nodeId) {
+            event.stopPropagation();
+            const childrenDiv = document.getElementById(`children-${nodeId}`);
+            const toggleIcon = event.target;
+
+            if (childrenDiv) {
+                if (childrenDiv.style.display === 'none') {
+                    childrenDiv.style.display = 'block';
+                    toggleIcon.className = 'fas fa-chevron-up';
+                } else {
+                    childrenDiv.style.display = 'none';
+                    toggleIcon.className = 'fas fa-chevron-down';
+                }
+            }
+        }
+
+        // Function to select entity and populate form
+        function selectEntity(id, type, name, address, code, description) {
+            currentEntity = { id, type, name, address, code, description };
+            
+            document.getElementById('entityId').value = id;
+            document.getElementById('entityType').value = type;
+            document.getElementById('name').value = name || '';
+            document.getElementById('description').value = description || '';
+            
+            // Show/hide fields based on entity type
+            if (type === 'cell') {
+                document.getElementById('addressField').style.display = 'none';
+                document.getElementById('codeField').style.display = 'block';
+                document.getElementById('zoneField').style.display = 'block';
+                document.getElementById('code').value = code || '';
+            } else if (type === 'zone') {
+                document.getElementById('addressField').style.display = 'none';
+                document.getElementById('codeField').style.display = 'none';
+                document.getElementById('zoneField').style.display = 'none';
+            } else { // warehouse
+                document.getElementById('addressField').style.display = 'block';
+                document.getElementById('codeField').style.display = 'none';
+                document.getElementById('zoneField').style.display = 'none';
+                document.getElementById('address').value = address || '';
+            }
+            
+            document.getElementById('formTitle').textContent = `Редактировать ${type === 'warehouse' ? 'склад' : type === 'zone' ? 'зону' : 'ячейку'}`;
+        }
+
+        // Function to edit entity
+        function editEntity(event, id, type) {
+            event.stopPropagation();
+            
+            // Find the entity in the tree
+            let entity = null;
+            function findEntity(data) {
+                for (const item of data) {
+                    if (item.id === id) {
+                        entity = item;
+                        return true;
+                    }
+                    if (item.children) {
+                        if (findEntity(item.children)) return true;
+                    }
+                }
+                return false;
+            }
+            
+            findEntity(warehouseData);
+            
+            if (entity) {
+                selectEntity(entity.id, entity.type, entity.name, entity.address, entity.code, entity.description);
+            }
+        }
+
+        // Function to add child entity
+        function addChildEntity(event, parentId, parentType) {
+            event.stopPropagation();
+            
+            // Set the parent ID and determine the child type
+            document.getElementById('parentEntityId').value = parentId;
+            document.getElementById('modalEntityTypeSelect').value = parentType === 'warehouse' ? 'zone' : 'cell';
+            document.getElementById('modalEntityType').value = parentType === 'warehouse' ? 'zone' : 'cell';
+            
+            // Clear form
+            document.getElementById('modalName').value = '';
+            document.getElementById('modalAddress').value = '';
+            document.getElementById('modalCode').value = '';
+            
+            // Show appropriate fields
+            if (parentType === 'warehouse') {
+                document.getElementById('modalAddressField').style.display = 'block';
+                document.getElementById('modalCodeField').style.display = 'none';
+            } else {
+                document.getElementById('modalAddressField').style.display = 'none';
+                document.getElementById('modalCodeField').style.display = 'block';
+            }
+            
+            // Update modal title
+            document.getElementById('addModalLabel').textContent = `Добавить ${parentType === 'warehouse' ? 'зону' : 'ячейку'}`;
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('addModal'));
+            modal.show();
+        }
+
+        // Function to delete entity
+        function deleteEntity(event, id, name) {
+            event.stopPropagation();
+            
+            if (confirm(`Вы действительно хотите удалить "${name}" и все вложенные элементы?`)) {
+                // In a real application, you would call an API to delete the entity
+                console.log(`Deleting entity with ID: ${id}`);
+                
+                // For demo, just refresh the tree
+                renderTree(warehouseData);
+            }
+        }
+
+        // Function to expand all nodes
+        function expandAll() {
+            document.querySelectorAll('.node-children').forEach(child => {
+                child.style.display = 'block';
+            });
+            document.querySelectorAll('.tree-toggle i').forEach(icon => {
+                icon.className = 'fas fa-chevron-up';
+            });
+        }
+
+        // Function to collapse all nodes
+        function collapseAll() {
+            document.querySelectorAll('.node-children').forEach(child => {
+                child.style.display = 'none';
+            });
+            document.querySelectorAll('.tree-toggle i').forEach(icon => {
+                icon.className = 'fas fa-chevron-down';
+            });
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Render initial tree
+            renderTree(warehouseData);
+
+            // Handle form submission
+            document.getElementById('entityForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // In a real application, you would send the data to the server
+                const formData = {
+                    id: document.getElementById('entityId').value,
+                    type: document.getElementById('entityType').value,
+                    name: document.getElementById('name').value,
+                    address: document.getElementById('address').value,
+                    code: document.getElementById('code').value,
+                    description: document.getElementById('description').value
+                };
+                
+                console.log('Saving entity:', formData);
+                alert('Сущность успешно сохранена! (Демонстрация)');
+                
+                // Refresh the tree
+                renderTree(warehouseData);
+            });
+
+            // Handle modal save
+            document.getElementById('saveModalEntityBtn').addEventListener('click', function() {
+                const formData = {
+                    parentId: document.getElementById('parentEntityId').value,
+                    type: document.getElementById('modalEntityTypeSelect').value,
+                    name: document.getElementById('modalName').value,
+                    address: document.getElementById('modalAddress').value,
+                    code: document.getElementById('modalCode').value
+                };
+                
+                console.log('Creating new entity:', formData);
+                alert('Новая сущность успешно создана! (Демонстрация)');
+                
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addModal'));
+                modal.hide();
+                
+                // Refresh the tree
+                renderTree(warehouseData);
+            });
+
+            // Handle refresh button
+            document.getElementById('refreshTree').addEventListener('click', function() {
+                renderTree(warehouseData);
+                alert('Дерево обновлено!');
+            });
+        });
+    </script>
+</body>
+</html>
