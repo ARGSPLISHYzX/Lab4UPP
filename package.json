@@ -21,7 +21,11 @@
     "migration:generate": "npm run typeorm -- migration:generate -d src/data-source.ts src/migrations/InitialMigration",
     "migration:run": "npm run typeorm -- migration:run -d src/data-source.ts",
     "docs:generate": "npx @compodoc/compodoc -p tsconfig.json -d docs",
-    "e2e": "npm run test:e2e"
+    "e2e": "bash e2e-test-runner.sh",
+    "e2e:win": "e2e-test-runner.bat",
+    "e2e:backend": "npm run test:e2e",
+    "e2e:scenario": "npx jest src/__tests__/e2e-scenario.test.ts",
+    "e2e:admin": "npx jest src/__tests__/admin-panel-e2e.test.ts"
   },
   "keywords": [
     "warehouse",
