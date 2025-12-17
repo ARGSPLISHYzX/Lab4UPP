@@ -109,6 +109,7 @@ class _AppShellState extends State<AppShell> {
     ReceiptPage(),
     ExpensePage(),
     ReportsPage(),
+    SettingsPage(),
   ];
 
   void _onItemTapped(int index) {
@@ -139,8 +140,8 @@ class _AppShellState extends State<AppShell> {
             label: 'Отчёты',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Профиль',
+            icon: Icon(Icons.settings),
+            label: 'Настройки',
           ),
         ],
         currentIndex: _selectedIndex,

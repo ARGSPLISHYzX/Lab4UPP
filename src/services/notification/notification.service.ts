@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { NotificationChannel } from '../entities/NotificationChannel';
 import { User } from '../entities/User';
-import { TelegramService } from './telegram.service';
+import { TelegramService, TelegramConfig } from './telegram.service';
 
 export interface NotificationPayload {
   userId: number;
@@ -46,36 +46,37 @@ export class NotificationService {
     switch (channel.name.toLowerCase()) {
       case 'telegram':
         if (channel.config?.telegramToken && channel.config?.telegramChatId) {
-          await this.telegramService.sendMessage(
-            channel.config.telegramToken,
-            channel.config.telegramChatId,
-            message
-          );
+          const telegramConfig: TelegramConfig = {
+            telegramToken: channel.config.telegramToken,
+            telegramChatId: channel.config.telegramChatId,
+          };
+
+          await this.telegramService.sendNotification(telegramConfig, message);
           return true;
         } else {
           throw new Error('Telegram token or chat ID not configured');
         }
-        
+
       case 'email':
         // Email implementation would go here
         // For now, we'll skip this until we implement the email service
         console.log(`Email would be sent to: ${channel.config?.email}`);
         return true;
-        
+
       case 'sms':
         // SMS implementation would go here
         // For now, we'll skip this until we implement the SMS service
         console.log(`SMS would be sent using: ${channel.config?.smsApiKey}`);
         return true;
-        
+
       default:
         throw new Error(`Unsupported notification channel: ${channel.name}`);
     }
   }
 
   async sendNotificationToUser(
-    userId: number, 
-    channelName: string, 
+    userId: number,
+    channelName: string,
     message: string
   ): Promise<boolean> {
     // Find an enabled channel of the specified type
@@ -100,24 +101,25 @@ export class NotificationService {
     switch (channel.name.toLowerCase()) {
       case 'telegram':
         if (channel.config?.telegramToken && channel.config?.telegramChatId) {
-          await this.telegramService.sendMessage(
-            channel.config.telegramToken,
-            channel.config.telegramChatId,
-            message
-          );
+          const telegramConfig: TelegramConfig = {
+            telegramToken: channel.config.telegramToken,
+            telegramChatId: channel.config.telegramChatId,
+          };
+
+          await this.telegramService.sendNotification(telegramConfig, message);
           return true;
         } else {
           throw new Error('Telegram token or chat ID not configured');
         }
-        
+
       case 'email':
         console.log(`Email would be sent to: ${channel.config?.email}`);
         return true;
-        
+
       case 'sms':
         console.log(`SMS would be sent using: ${channel.config?.smsApiKey}`);
         return true;
-        
+
       default:
         throw new Error(`Unsupported notification channel: ${channel.name}`);
     }

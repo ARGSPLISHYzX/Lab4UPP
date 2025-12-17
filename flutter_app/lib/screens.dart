@@ -3,6 +3,7 @@ import 'package:file_saver/file_saver.dart';
 import 'services/api_service.dart';
 import 'helpers/auth_helper.dart';
 import 'dart:typed_data';
+import 'screens/settings/settings_screen.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

@@ -366,3 +366,68 @@ class DashboardData {
     required this.recentMovementsCount,
   });
 }
+
+// Method to get settings
+Future<SettingsData> getSettings() async {
+  final uri = Uri.parse('$baseUrl/settings');
+
+  final response = await http.get(
+    uri,
+    headers: {
+      'Authorization': 'Bearer $authToken',
+      'Content-Type': 'application/json',
+    },
+  );
+
+  if (response.statusCode == 200) {
+    final Map<String, dynamic> data = json.decode(response.body);
+    return SettingsData(
+      inventoryTolerance: double.tryParse(data['inventory_tolerance'].toString()) ?? 0.05,
+      lowStockThreshold: int.tryParse(data['low_stock_threshold'].toString()) ?? 10,
+    );
+  } else {
+    throw Exception('Failed to load settings: ${response.statusCode}');
+  }
+}
+
+// Method to update settings
+Future<SettingsData> updateSettings({
+  double? inventoryTolerance,
+  int? lowStockThreshold,
+}) async {
+  final uri = Uri.parse('$baseUrl/settings');
+
+  final body = <String, dynamic>{};
+  if (inventoryTolerance != null) body['inventory_tolerance'] = inventoryTolerance.toString();
+  if (lowStockThreshold != null) body['low_stock_threshold'] = lowStockThreshold.toString();
+
+  final response = await http.patch(
+    uri,
+    headers: {
+      'Authorization': 'Bearer $authToken',
+      'Content-Type': 'application/json',
+    },
+    body: json.encode(body),
+  );
+
+  if (response.statusCode == 200) {
+    final Map<String, dynamic> data = json.decode(response.body);
+    return SettingsData(
+      inventoryTolerance: double.tryParse(data['inventory_tolerance'].toString()) ?? 0.05,
+      lowStockThreshold: int.tryParse(data['low_stock_threshold'].toString()) ?? 10,
+    );
+  } else {
+    throw Exception('Failed to update settings: ${response.statusCode}');
+  }
+}
+
+// Model class for settings data
+class SettingsData {
+  final double inventoryTolerance;
+  final int lowStockThreshold;
+
+  SettingsData({
+    required this.inventoryTolerance,
+    required this.lowStockThreshold,
+  });
+}

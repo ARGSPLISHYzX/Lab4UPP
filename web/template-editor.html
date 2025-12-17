@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактор шаблонов документов</title>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        #editor {
+            height: 400px;
+            margin-bottom: 20px;
+        }
+        .preview-container {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            padding: 20px;
+            min-height: 200px;
+        }
+        .controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Редактор шаблонов документов</h1>
+            <p>Создайте и отредактируйте шаблоны документов с помощью визуального редактора</p>
+        </div>
+
+        <div class="form-group">
+            <label for="templateName">Название шаблона:</label>
+            <input type="text" id="templateName" placeholder="Введите название шаблона">
+        </div>
+
+        <div class="form-group">
+            <label for="templateType">Тип шаблона:</label>
+            <select id="templateType">
+                <option value="incoming">Приход</option>
+                <option value="expense">Расход</option>
+                <option value="inventory_act">Инвентаризационный акт</option>
+                <option value="transfer">Перемещение</option>
+            </select>
+        </div>
+
+        <div class="controls">
+            <button id="saveBtn">Сохранить шаблон</button>
+            <button id="previewBtn">Предварительный просмотр</button>
+        </div>
+
+        <!-- Toolbar container -->
+        <div id="toolbar">
+            <span class="ql-formats">
+                <button class="ql-bold"></button>
+                <button class="ql-italic"></button>
+                <button class="ql-underline"></button>
+                <button class="ql-strike"></button>
+            </span>
+            <span class="ql-formats">
+                <select class="ql-header">
+                    <option value="1"></option>
+                    <option value="2"></option>
+                    <option value="3"></option>
+                    <option value="4"></option>
+                    <option value="5"></option>
+                    <option value="6"></option>
+                    <option selected></option>
+                </select>
+            </span>
+            <span class="ql-formats">
+                <button class="ql-list" value="ordered"></button>
+                <button class="ql-list" value="bullet"></button>
+            </span>
+            <span class="ql-formats">
+                <button class="ql-link"></button>
+                <button class="ql-image"></button>
+            </span>
+        </div>
+
+        <!-- Editor container -->
+        <div id="editor"></div>
+
+        <!-- Preview container -->
+        <div class="preview-container">
+            <h3>Предварительный просмотр:</h3>
+            <div id="preview"></div>
+        </div>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <!-- Include the Quill library -->
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script>
+        // Initialize Quill editor
+        const quill = new Quill('#editor', {
+            modules: {
+                toolbar: '#toolbar'
+            },
+            theme: 'snow'
+        });
+
+        // Preview functionality
+        document.getElementById('previewBtn').addEventListener('click', function() {
+            const htmlContent = quill.root.innerHTML;
+            document.getElementById('preview').innerHTML = htmlContent;
+        });
+
+        // Save template functionality
+        document.getElementById('saveBtn').addEventListener('click', async function() {
+            const content = quill.root.innerHTML;
+            const name = document.getElementById('templateName').value;
+            const type = document.getElementById('templateType').value;
+            
+            if (!name) {
+                showStatus('Пожалуйста, введите название шаблона', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/templates', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getAuthToken() // You'll need to implement token retrieval
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        templateType: type,
+                        content: content
+                    })
+                });
+                
+                if (response.ok) {
+                    showStatus('Шаблон успешно сохранен!', 'success');
+                } else {
+                    const errorData = await response.json();
+                    showStatus('Ошибка при сохранении: ' + (errorData.message || 'Неизвестная ошибка'), 'error');
+                }
+            } catch (error) {
+                showStatus('Ошибка подключения: ' + error.message, 'error');
+            }
+        });
+
+        // Update preview as user types
+        quill.on('text-change', function() {
+            const htmlContent = quill.root.innerHTML;
+            document.getElementById('preview').innerHTML = htmlContent;
+        });
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = 'status ' + type;
+            statusEl.style.display = 'block';
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Helper function to get auth token (implement based on your auth system)
+        function getAuthToken() {
+            // Return the authentication token
+            // This is a placeholder - implement based on your auth system
+            return localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+        }
+    </script>
+</body>
+</html>
